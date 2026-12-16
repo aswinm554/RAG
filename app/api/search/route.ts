@@ -74,24 +74,14 @@ Answer:
       answer,
       sources: data,
     });
-   } catch (error) {
-    console.error("API error:", error);
+   
+} catch (error) {
+  console.error("API error:", error);
 
-    if (
-      error instanceof TypeError &&
-      error.message.includes("fetch failed")
-    ) {
-      return NextResponse.json(
-        {
-          error: "AI service unavailable. Please start Ollama and try again.",
-        },
-        { status: 503 }
-      );
-    }
+  return NextResponse.json(
+    { error: "AI service error. Please try again." },
+    { status: 500 }
+  );
+}
 
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 500 }
-    );
-  }
 }

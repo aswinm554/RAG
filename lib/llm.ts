@@ -1,21 +1,25 @@
+
+import { GoogleGenAI } from "@google/genai";
+
+const apiKey = process.env.GEMINI_API_KEY;
+
+if (!apiKey) {
+  throw new Error("GEMINI_API_KEY is missing");
+}
+
+const ai = new GoogleGenAI({ apiKey });
+
 export async function generateAnswer(prompt: string) {
-  const response = await fetch("http://localhost:11434/api/generate", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: "qwen2.5:3b",
-      prompt: prompt,
-      stream: false,
-    }),
+  const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: prompt,
   });
 
-  if (!response.ok) {
-    throw new Error("Failed to generate answer from Ollama");
+  const answer = response.text;
+
+  if (!answer) {
+    throw new Error("Gemini returned an empty response");
   }
 
-  const data = await response.json();
-
-  return data.response;
+  return answer;
 }

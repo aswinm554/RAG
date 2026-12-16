@@ -9,9 +9,9 @@ Instead of searching through lengthy documents manually, users can interact with
 - **PDF Upload:** Upload and process PDF documents.
 - **Text Extraction:** Extract text from PDF files with page-level information.
 - **Text Chunking:** Split extracted text into smaller chunks with overlapping content.
-- **Vector Embeddings:** Generate embeddings using the `nomic-embed-text` model.
+- **Vector Embeddings:** Generate 768-dimensional embeddings using Google's Gemini embedding model.
 - **Semantic Search:** Retrieve relevant document chunks using vector similarity search.
-- **AI-Powered Answers:** Generate answers using the retrieved document context.
+- **AI-Powered Answers:** Generate context-based answers using Gemini.
 - **Source References:** Display relevant page numbers and retrieved text.
 - **Document Management:** View, select and delete uploaded documents.
 - **Document-Specific Chat:** Ask questions about a selected PDF.
@@ -27,9 +27,9 @@ Instead of searching through lengthy documents manually, users can interact with
 | Supabase | Database and backend services |
 | PostgreSQL | Data storage |
 | pgvector | Vector similarity search |
-| Ollama | Local AI model execution |
-| nomic-embed-text | Text embeddings |
-| Qwen 2.5 (3B) | Answer generation |
+| Google Gemini API | AI answer generation |
+| gemini-embedding-001 | Text embeddings (768 dimensions) |
+| gemini-3.5-flash-lite | Answer generation |
 | pdf-parse | PDF text extraction |
 
 ## How It Works
@@ -39,10 +39,10 @@ RAGi follows a Retrieval-Augmented Generation workflow.
 1. **Upload:** The user uploads a PDF document.
 2. **Extraction:** Text is extracted from the PDF along with page numbers.
 3. **Chunking:** Extracted text is divided into smaller overlapping chunks.
-4. **Embedding:** Each chunk is converted into a vector embedding.
+4. **Embedding:** Each chunk is converted into a vector embedding using Gemini.
 5. **Storage:** Text chunks and embeddings are stored in Supabase PostgreSQL using pgvector.
 6. **Retrieval:** When a user asks a question, RAGi generates a query embedding and retrieves relevant chunks using similarity search.
-7. **Generation:** Retrieved content is passed to the Qwen model through Ollama to generate a context-based answer.
+7. **Generation:** Retrieved content is passed to Gemini to generate a context-based answer.
 8. **Sources:** Relevant page references and retrieved text are displayed alongside the answer.
 
 ## Project Structure
@@ -56,6 +56,7 @@ RAGi/
 │   │   ├── search/
 │   │   ├── test-db/
 │   │   ├── test-embedding/
+│   │   ├── test-llm/
 │   │   └── upload/
 │   ├── globals.css
 │   ├── layout.tsx
@@ -74,11 +75,11 @@ RAGi/
 
 ### Prerequisites
 
-Install the following:
+Install or create the following:
 
 - Node.js
 - npm
-- Ollama
+- Google AI Studio API key
 - Supabase account
 
 ### 1. Clone the repository
@@ -94,35 +95,27 @@ cd RAG
 npm install
 ```
 
-### 3. Configure Ollama
+### 3. Configure Supabase
 
-Install Ollama and pull the required models:
-
-```bash
-ollama pull nomic-embed-text
-ollama pull qwen2.5:3b
-```
-
-Make sure Ollama is running locally.
-
-### 4. Configure Supabase
-
-Create a Supabase project and enable the pgvector extension.
+Create a Supabase project and enable the `vector` extension.
 
 Create the `document_chunks` table with the required vector column and configure the required database functions for document retrieval, listing and deletion.
 
-### 5. Configure environment variables
+### 4. Configure environment variables
 
 Create a `.env.local` file in the project root:
 
 ```env
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_secret_key
+GEMINI_API_KEY=your_google_gemini_api_key
 ```
 
-Use your Supabase server-side secret key. Never expose it in frontend code or commit it to GitHub.
+Obtain your Gemini API key through Google AI Studio.
 
-### 6. Run the application
+Never expose your Supabase secret key or Gemini API key in frontend code or commit them to GitHub.
+
+### 5. Run the application
 
 ```bash
 npm run dev
@@ -135,8 +128,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - User authentication and individual document ownership.
 - Persistent chat history.
 - Support for additional document formats.
-- Cloud-based AI model integration.
-- Deployment for public access.
+- Improved document retrieval and response quality.
+- Cloud deployment for public access.
 
 ## Author
 
